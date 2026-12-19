@@ -1,5 +1,4 @@
 node_modules/
 dist/
-# generated locally by `mise run crowd` (not redistributed)
-songs/samples/*.ogg
+# intermediate renders; the .ogg samples the songs use are committed
 songs/samples/*.wav

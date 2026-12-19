@@ -23,13 +23,15 @@ server on `localhost:5917` (started on demand; `strudel-player stop` to stop it)
 
 ## Songs
 
-- `songs/hardtek-300.js` — hardtek at 300 BPM over the Glastonbury 2023 crowd singing
-  "Someone You Loved". The crowd audio is not in the repo: `mise run crowd` downloads it and
-  beat-warps it (~110 BPM, drifting live) onto a fixed 150 BPM grid so it locks to the 300 BPM kick.
-  Song key G minor, progression Gm → Eb → Bb → F.
+- `songs/someone-we-loved.js` — techno at 150 BPM over the Glastonbury 2023 crowd singing
+  "Someone You Loved". The crowd audio is committed in `songs/samples/`; `mise run crowd` rebuilds it:
+  it downloads the recording and beat-warps it (~110 BPM, drifting live) onto a fixed 150 BPM grid so it locks bar-for-bar to the kick,
+  then compresses it into `crowd-loud.ogg` so it stays loud over the drums.
+  Song key G minor, progression Gm → Eb → Bb → F. Levels are set in the song's `mix` block (faders in dB),
+  and a master limiter keeps the summed mix from clipping.
 
 Sample files a song needs go in `songs/samples/` and are served at `/files/samples/…`:
 
 ```js
-await samples({ crowd: 'crowd-150.ogg' }, '/files/samples/')
+await samples({ crowd: 'crowd-loud.ogg' }, '/files/samples/')
 ```
