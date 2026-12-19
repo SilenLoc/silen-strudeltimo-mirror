@@ -1,0 +1,19 @@
+{
+  "name": "strudel-player",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "type": "module",
+  "devDependencies": {
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "dependencies": {
+    "@strudel/repl": "1.4.0"
+  }
+}

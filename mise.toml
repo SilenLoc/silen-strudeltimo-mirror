@@ -1,0 +1,32 @@
+# Strudel player — `mise run install` sets everything up on this machine.
+[tools]
+node = "26"
+uv = "latest"
+
+[tasks.setup]
+description = "Install npm dependencies"
+run = "npm ci"
+
+[tasks.dev]
+description = "Run the app from this checkout (http://localhost:5173)"
+depends = ["setup"]
+run = "npm run dev"
+
+[tasks.crowd]
+description = "Download + beat-warp the Glastonbury crowd backing track (needs yt-dlp, ffmpeg)"
+run = "scripts/fetch-crowd.sh"
+
+[tasks.install]
+description = "Install the app for this user: `strudel-player` command + app launcher entry"
+depends = ["crowd"]
+run = "./install.sh"
+
+[tasks.uninstall]
+description = "Remove the installed app (keeps your songs in ~/Music/strudel)"
+run = """
+~/.local/bin/strudel-player stop || true
+rm -rf ~/.local/share/strudel-player ~/.local/bin/strudel-player \
+  ~/.local/share/applications/strudel-player.desktop \
+  ~/.local/share/icons/hicolor/scalable/apps/strudel-player.svg
+echo "uninstalled (songs kept in ~/Music/strudel)"
+"""

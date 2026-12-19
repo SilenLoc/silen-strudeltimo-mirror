@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# strudel-player — open the Strudel player as an app window.
+#   strudel-player            start (if needed) and open the app
+#   strudel-player song.js    copy song.js into the songs folder (if it isn't there) and open it
+#   strudel-player stop       stop the background server
+#   strudel-player log        show the server log
+set -euo pipefail
+
+APP_DIR="${STRUDEL_PLAYER_HOME:-$HOME/.local/share/strudel-player}"
+SONGS_DIR="${STRUDEL_SONGS:-$HOME/Music/strudel}"
+PORT="${STRUDEL_PORT:-5917}"
+URL="http://localhost:$PORT/"
+LOG="${XDG_CACHE_HOME:-$HOME/.cache}/strudel-player.log"
+PIDFILE="${XDG_RUNTIME_DIR:-/tmp}/strudel-player.pid"
+
+running() { curl -fsS -o /dev/null "$URL/api/songs" 2>/dev/null; }
+
+case "${1:-}" in
+  stop)
+    [[ -f $PIDFILE ]] && kill "$(cat "$PIDFILE")" 2>/dev/null && rm -f "$PIDFILE" && echo "stopped" || echo "not running"
+    exit 0 ;;
+  log) exec less +F "$LOG" ;;
+  -h|--help) sed -n 2,6p "$0"; exit 0 ;;
+esac
+
+query=""
+if [[ -n ${1:-} ]]; then
+  src="$(realpath "$1")"
+  name="$(basename "$src")"
+  [[ $name == *.js ]] || { echo "expected a .js strudel file" >&2; exit 1; }
+  mkdir -p "$SONGS_DIR"
+  [[ "$(dirname "$src")" == "$(realpath "$SONGS_DIR")" ]] || cp -i "$src" "$SONGS_DIR/$name"
+  query="?song=$name"
+fi
+
+if ! running; then
+  mkdir -p "$(dirname "$LOG")" "$SONGS_DIR"
+  cd "$APP_DIR"
+  STRUDEL_SONGS="$SONGS_DIR" setsid nohup node_modules/.bin/vite --port "$PORT" --strictPort >"$LOG" 2>&1 &
+  echo $! >"$PIDFILE"
+  for _ in $(seq 1 100); do running && break; sleep 0.1; done
+  running || { echo "server failed to start, see $LOG" >&2; exit 1; }
+fi
+
+if command -v omarchy-launch-webapp >/dev/null; then
+  omarchy-launch-webapp "$URL$query" >/dev/null 2>&1 &
+else
+  xdg-open "$URL$query" >/dev/null 2>&1 &
+fi

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Strudel player</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand">strudel<span>player</span></div>
+      <button id="play" class="primary" title="Play / update (Ctrl+Enter)">▶ Play</button>
+      <button id="stop" title="Stop (Ctrl+.)">■ Stop</button>
+      <span class="sep"></span>
+      <button id="save" title="Save to songs/ (Ctrl+S)">Save</button>
+      <button id="new" title="New song file">New</button>
+      <label class="btn" title="Open a local .js file">Open…<input id="open" type="file" accept=".js,.txt,text/javascript" hidden /></label>
+      <button id="download" title="Download current code">Download</button>
+      <span class="grow"></span>
+      <span id="status" class="status">loading samples…</span>
+    </header>
+    <main>
+      <aside>
+        <h2>songs/</h2>
+        <ul id="songs"></ul>
+        <p class="hint">Drop a <code>.js</code> file anywhere to load it.<br />Files edited on disk reload live.</p>
+      </aside>
+      <section id="editor-wrap">
+        <div id="filename" class="filename"></div>
+        <div id="editor"></div>
+        <pre id="error" class="error" hidden></pre>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
